@@ -8,7 +8,7 @@ export function followHousePath(a,ps,v,motion='walk'){
  const distance=ds.reduce((a,b)=>a+b,0)*clamp(v);let left=distance,j=0;
  while(j<ds.length-1&&left>ds[j])left-=ds[j++];
  const p=ps[j],b=ps[j+1],u=ds[j]?left/ds[j]:0;
- Object.assign(a,{x:lerp(p[0],b[0],u),z:lerp(p[1],b[1],u),yaw:Math.atan2(b[0]-p[0],b[1]-p[1]),walkDistance:distance,motion:v>0&&v<1?motion:'idle'});
+ Object.assign(a,{x:lerp(p[0],b[0],u),z:lerp(p[1],b[1],u),yaw:Math.atan2(b[0]-p[0],b[1]-p[1]),walkDistance:distance,motionTime:distance / 1.4,motion:v>0&&v<1?motion:'idle'});
  if(a.motion!=='idle')delete a.reactionPose;
 }
 export function houseCamera(site,inside=false){const c=CENTERS[site];return {id:'house_'+site+(inside?'_inside':'_outside'),position:[c[0]+(inside?0:-6.5),c[1]+(inside?2.4:3.2),c[2]+(inside?-7.2:10)],target:[c[0]-.2,c[1]+1.05,c[2]+(inside?.1:1)],fov:48,fitAspect:1.35,terrainRelative:false};}

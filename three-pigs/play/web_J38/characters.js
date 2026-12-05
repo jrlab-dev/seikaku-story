@@ -68,7 +68,10 @@ export async function createCharacterLayer({scene,ground}) {
   const base=motionSets.find(s=>s.characterId===a.data.id&&s.motion===motion&&s.style==null),styled=walking&&a.walkStyle!=null?motionSets.find(s=>s.characterId===a.data.id&&s.motion==='walk'&&s.style===a.walkStyle):null;
   const STRIDE=[1.25,.6,.6,1.05,.9,.85,1,.95,.9,1],cycle=.62*a.data.heightMetres*(walking&&a.walkStyle!=null?STRIDE[a.walkStyle]:1);
   const pick=(set,ph)=>set?.frames.find(f=>f.index===index&&f.phase===ph);
-  const ph=n=>walking&&a.walkDist!=null?Math.floor(a.walkDist/cycle*n)%n:Math.floor(a.motionTime*((base||{}).fps||6))%n;
+  function ph(count){
+   const frame=walking&&a.walkDist!=null?a.walkDist/cycle*count:a.motionTime*(base?.fps||6);
+   return Number.isFinite(frame)?Math.max(0,Math.floor(frame))%count:0;
+  }
   let set=base,phase=base?ph(base.phases):0,f;
   if(styled&&pick(styled,ph(styled.phases))){set=styled;phase=ph(styled.phases);}
   const key=(set?.motion||'idle')+':'+(set?.style??'')+':'+phase+':'+index;
@@ -90,7 +93,7 @@ export async function createCharacterLayer({scene,ground}) {
   group,actors,manifest,
   applyStory(poses,t){playing=false;kind='story';const dt=t-time;time=t;for(const p of poses){const a=actors.find(a=>a.data.id===p.id);if(!a)throw Error('Unknown story actor '+p.id);
    const prev=a.root.position.clone();place(a,p);
-   if(a.motion==='walk'||a.motion==='walk_front'){const d=Math.hypot(a.root.position.x-prev.x,a.root.position.z-prev.z);a.walkDist=(dt>0&&dt<=.25&&(a.prevMotion==='walk'||a.prevMotion==='walk_front'))?(a.walkDist||0)+d:(a.motionTime||0)*1.4;}
+   if(a.motion==='walk'||a.motion==='walk_front'){const d=Math.hypot(a.root.position.x-prev.x,a.root.position.z-prev.z);a.walkDist=(dt>0&&dt<=.25&&(a.prevMotion==='walk'||a.prevMotion==='walk_front'))?Math.max(0,a.walkDist||0)+d:Math.max(0,a.motionTime||0)*1.4;}
    a.prevMotion=a.motion;}},
   motionCapabilities(){return{walkComplete:actors.every(a=>motionSets.some(s=>s.characterId===a.data.id&&s.motion==='walk')),sets:motionSets.map(s=>({id:s.characterId,motion:s.motion,phases:s.phases})),pending:motionManifest.pending||[]};},
   viewWarnings(){return actors.filter(a=>a.requestedVisible&&a.status&&!a.status.supported).map(a=>a.data.label);},

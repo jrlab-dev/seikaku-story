@@ -29,7 +29,7 @@ function makeScene(site){
   s.houses={...s.houses,[site]:{...s.houses[site],intact:true,time:0,constructionStage:5,door:'closed',doorOpen:0,blowAway:false,security:q>=SEC0?sec:null}};
   const close=Math.max(0,Math.min(1,(sec-.6)/.8)),mix=(a,b)=>a+(b-a)*close;
   s.camera={...camera,position:camera.position.map((v,i)=>mix(v,[c[0]+2.8,c[1]+2.2,c[2]+8][i])),target:camera.target.map((v,i)=>mix(v,[c[0]-.5,c[1]+1.6,c[2]+3][i])),fov:mix(46,42)};let cap;
-  if(q<SEC0){wolf.motion='blow';cap='狼「それなら、ふうーっ！」';}
+  if(q<SEC0){wolf.motion='blow';cap=site==='wood'?'おおかみは、もうひと息、強く吹きました。':'狼「それなら、ふうーっ！」';}
   else if(sec<1.9){wolf.bonkPose=0;cap='ビーッ、ビーッ！ 発明の家のセキュリティが動き出した！';if(sec<.9)s.comic=comic('alarm','ビーッ！','alert',sec,[c[0],c[1]+5.4,c[2]],.75);}
   else if(sec<4.5){const hit=sec<3.6?1.9:3.6,r=sec-hit;wolf.bonkPose=r<.48?1:2;wolf.yOffset=Math.max(0,1.2-510*1.32/645)*Math.max(0,1-r/.22);
    cap=sec<3.6?'狼「いたたたっ！ 頭がじーんとする！」':'狼「ひゃあ、もうかんべん！」';if(r<.55)s.comic=comic('bonk'+hit,'ゴツン！','collapse',r,head,.5);

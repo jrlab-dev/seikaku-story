@@ -88,11 +88,28 @@ const NEW_LINES={
  karakuri_fort:['狼が心配。発明で守りをかためよう。','鉄の壁に、見張りロボを2体。','パンチの仕掛けも、つけておこう。','警報ランプも、しっかり試そう。','できた……これなら、たぶん安心。'],
  castle:['どうせなら、お城を建てよう！','塔を4つ、旗も立てよう。','兄弟の部屋も、狼の客間も作ろう。','跳ね橋も、ちゃんと動くようにしよう。','完成！ みんなを招待しよう！']};
 for(const[v,lines]of Object.entries(NEW_LINES)){SPECIAL[v]={};for(const list of Object.values(BUILD))list.forEach((l,i)=>{SPECIAL[v][l]=lines[i===list.length-1?lines.length-1:Math.min(i,lines.length-2)];});}
+const BUILD_BEATS={
+ 'わらで、見たことない形にしよう！':0,'木なら、昔ながらの組み方で。':0,'木なら、しっかり組める。':0,
+ '風が心配。いつものれんがで。':0,'風が心配。れんがで工夫してみよう。':0,
+ '木組みを、順番につなごう。':2,'急ごう。目地はだいたいでいい。':2
+};
+const CHECK_PART={wood:'木組み',brick:'れんがのすき間',karakuri:'見張りロボの動き',fortress:'鉄の戸',karakuri_fort:'警報ランプ',bunker:'入口のふた',castle:'跳ね橋',treehouse:'はしご',tent:'テントのひも'};
+function selectedBuildLine(line,site,visual){
+ const check=CHECK_PART[visual];
+ if(line==='早く遊びたい。でも結び目は確かめる。'&&check)return '早く遊びたい。でも、'+check+'は確かめよう。';
+ if(line==='よし、ほどけない。'&&check)return 'よし、'+check+'も大丈夫。';
+ const beat=BUILD_BEATS[line];
+ if(beat!=null){
+  if(NEW_LINES[visual])return NEW_LINES[visual][beat];
+  return SPECIAL[visual]?.[BUILD[site][beat]]??null;
+ }
+ return null;
+}
 export function puzzleCaption(text,sites){
  if(!text)return text;let out=text;
  const m=out.match(/^(長男|次男|三男)「(.*)」$/);
  if(m){const site=SPEAKER[m[1]],v=sites[site]?.visual;if(v&&v!==SITE_DEFAULT[site]){
-  const sp=SPECIAL[v]?.[m[2]];
+  const sp=selectedBuildLine(m[2],site,v)??SPECIAL[v]?.[m[2]];
   if(sp!=null)return m[1]+'「'+sp+'」';
   if(BUILD[site].includes(m[2]))return m[1]+'「'+m[2].split(WORD[SITE_DEFAULT[site]]).join(WORD[v])+'」';
  }}

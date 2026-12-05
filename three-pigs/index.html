@@ -38,7 +38,10 @@
 .flow-detail{grid-column:1/-1;margin:2px 0 0;font-size:11px;color:#8c2028;line-height:1.5}
 .seg button{min-height:40px;font-size:11px}.factor{grid-template-columns:1fr}.cast{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .seg button:focus-visible,.test-settings select:focus-visible,.test-settings button:focus-visible{outline:3px solid #285cb2;outline-offset:2px}
-.role{min-width:0}
+.role{min-width:0}.factor-hint{color:var(--sub);font-size:12px}
+.launch{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0}
+.launch a{display:inline-flex;min-height:44px;align-items:center}.launch a:focus-visible{outline:3px solid #285cb2}
+#turn-play{color:#345f38;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -46,15 +49,16 @@
 <main class="wrap">
  <h1 style="margin:18px 0 6px">三びきのこぶた</h1>
  <p class="note" style="margin-top:0">長男・次男・三男・おおかみ。4人の性格を決めて、お話を見てみよう。</p>
- <div class="goal"><b>目標：</b>原作どおり「ストーリー完成度100%」になる4人の性格を見つけよう。家がテントになったり、狼が爆弾を発明したり……原作にない結末も、たくさん隠れています。</div>
+ <div class="goal" id="goal"><b>目標：</b>原作どおり「ストーリー完成度100%」になる4人の性格を見つけよう。家がテントになったり、狼が爆弾を発明したり……原作にない結末も、たくさん隠れています。</div>
 
  <section class="panel test-settings" aria-labelledby="test-title">
   <h2 id="test-title">話の流れから試す</h2>
-  <p class="note">新作の攻略と防衛・従来の14種類から選ぶと、4人の性格が自動で入ります。そのまま再生したり、性格を変えて試せます。</p>
-  <label for="story-mode">お話のルール</label><select id="story-mode"><option value="classic">これまでのお話</option><option value="strategy">新作：攻略と防衛</option></select><p class="note">新作は開放性＋誠実性で勝負。同点では、対策を点検したコブタが守り切ります。</p>
+  <p class="note">話を選ぶと、4人の性格が決まります。気になる役の性格は、下で一つずつ変えられます。</p>
+  <label for="story-mode">お話のルール</label><select id="story-mode"><option value="classic">これまでのお話</option><option value="strategy">新作：攻略と防衛</option></select>
   <label for="story-preset">見たい話の流れ</label>
   <select id="story-preset"><option value="">話を選んで性格を自動設定</option></select>
   <p id="current-flow" role="status" aria-live="polite"></p>
+  <div class="launch"><a class="btn" id="preset-play" href="#play">はじめから見る</a><a id="turn-play" href="#play">分かれ道から見る</a></div>
   <button type="button" id="reset-preset" disabled>選んだ話の設定に戻す</button>
   <p class="note">赤枠の「流れが変わる」は、その項目だけを変えると別の話になる目印です。変更先は赤枠の中に表示します。家の見た目や台詞だけの違いは含めません。</p>
   <p class="note">赤枠は今の設定に合わせて更新されます。複数の項目を一緒に変えると、赤枠のない項目でも話が変わる場合があります。</p>
@@ -83,6 +87,7 @@ import {normalizeCode,normalizeCast} from './play/web_J38/strategy_rules.mjs';
 let warmup=null;
 const ROLES=[['pig_straw','長男','straw'],['pig_wood','次男','wood'],['pig_brick','三男','brick'],['wolf','おおかみ','wolf']];
 const F=[['O','開放性'],['C','誠実性'],['E','外向性'],['A','協調性'],['N','感受性']];
+const factorHints=['新しいやり方を試す','準備して確かめる','元気に外へ働きかける','相手と力を合わせる','できごとに敏感に反応する'];
 const LV=[['1','低い'],['2','やや低い'],['3','ふつう'],['4','高い'],['5','最高']];
 const q=new URLSearchParams(location.search);
 let mode=q.get('mode')==='strategy'?'strategy':'classic';
@@ -101,20 +106,25 @@ let chosen=null;
 function applyPreset(){if(!chosen)return;Object.assign(cast,chosen.cast);mode=chosen.mode??'classic';modeSelect.value=mode;save();}
 chooser.onchange=()=>{chosen=PRESETS.find(p=>p.id===chooser.value)??null;reset.disabled=!chosen;if(chosen)applyPreset();};
 reset.onclick=applyPreset;
+const goal=document.getElementById('goal'),classicGoal=goal.textContent;
 function render(){
+ goal.textContent=mode==='strategy'?'目標：おおかみは三軒を突破できる？ 開放性（工夫）と誠実性（準備）の合計で勝負します。同点なら、事前に点検したこぶたが守り切ります。':classicGoal;
  const analysis=changesFor(cast,mode);
  document.getElementById('current-flow').textContent='現在の話：'+analysis.current.label;
  box.innerHTML='';
  for(const[id,label,img]of ROLES){
   const d=document.createElement('section');d.className='role';const code=cast[id];
   d.innerHTML=`<header><img src="../assets/role-${img}.png" alt=""><div><h3>${label}</h3><div class="type">${TYPE_NAMES[normalizeCode(code)]??''}</div></div></header>`+
-   F.map(([f,name],i)=>{const changes=analysis.changes[id][i],detailId=id+'-'+f+'-changes';return `<div class="factor${changes.length?' flow-change':''}" data-role="${id}" data-factor="${f}"><span>${name}${changes.length?'<span class="flow-tag">流れが変わる</span>':''}</span><div class="seg">${LV.map(([v,t])=>`<button type="button" data-i="${i}" data-v="${v}" aria-label="${label}の${name}：${t}" ${changes.length?'aria-describedby="'+detailId+'"':''} aria-pressed="${code[i]===v}">${t}</button>`).join('')}</div>${changes.length?'<p class="flow-detail" id="'+detailId+'">'+changes.map(c=>LV.find(l=>l[0]===c.value)[1]+' → '+c.label).join('<br>')+'</p>':''}</div>`;}).join('')+
+   F.map(([f,name],i)=>{const changes=analysis.changes[id][i],detailId=id+'-'+f+'-changes';return `<div class="factor${changes.length?' flow-change':''}" data-role="${id}" data-factor="${f}"><span>${name}<small class="factor-hint"> · ${factorHints[i]}</small>${changes.length?'<span class="flow-tag">流れが変わる</span>':''}</span><div class="seg">${LV.map(([v,t])=>`<button type="button" data-i="${i}" data-v="${v}" aria-label="${label}の${name}：${t}" ${changes.length?'aria-describedby="'+detailId+'"':''} aria-pressed="${code[i]===v}">${t}</button>`).join('')}</div>${changes.length?'<p class="flow-detail" id="'+detailId+'">'+changes.map(c=>LV.find(l=>l[0]===c.value)[1]+' → '+c.label).join('<br>')+'</p>':''}</div>`;}).join('')+
    `<button class="mine">自分の性格にする</button>`;
   d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const i=b.dataset.i,v=b.dataset.v,c=[...cast[id]];c[i]=v;cast[id]=c.join('');save();box.querySelector('[data-role="'+id+'"][data-factor="'+F[i][0]+'"] button[data-v="'+v+'"]').focus({preventScroll:true});});
   d.querySelector('.mine').onclick=()=>{const v=norm(document.getElementById('mine').value);const msg=document.getElementById('mine-msg');if(!v){msg.textContent='結果ページのアドレスか、5けたの番号を入れてください。';return;}cast[id]=v;msg.textContent=label+'を「'+(TYPE_NAMES[normalizeCode(v)]??v)+'」にしました。';save();};
   box.append(d);
  }
- document.getElementById('play').href='play/web_J38/?cast='+ROLES.map(([id])=>cast[id]).join(',')+'&mode='+mode;
+ const playURL='play/web_J38/?cast='+ROLES.map(([id])=>cast[id]).join(',')+'&mode='+mode;
+ document.getElementById('play').href=playURL;
+ document.getElementById('preset-play').href=playURL;
+ document.getElementById('turn-play').href=playURL+'&start=turn';
  warmup?.setCast(normalizeCast(cast));
 }
 function save(){try{localStorage.setItem('story_three_pigs_cast',JSON.stringify(cast));localStorage.setItem('story_three_pigs_mode',mode);}catch{}render();}

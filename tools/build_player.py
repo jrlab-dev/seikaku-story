@@ -202,6 +202,8 @@ function showReview(){
  again.onclick=()=>{cover.hidden=true;const slider=$('story-time');slider.value=turningPoint(ending);slider.dispatchEvent(new Event('input'));phase='on';$('story-play').click();$('story-pause').focus();tick();};
  const experiment=nextExperiment(ending,storyMode,raw);
  if(experiment){const test=add('a',experiment.text);test.href='../../?cast='+ROLES.map(r=>experiment.cast[r]).join(',')+'&mode='+storyMode;}
+ const personal=add('a','自分の診断結果で短編を見る（約1〜2MB）');
+ personal.href='https://bigfive.jr-genius.jp/pigs/';personal.rel='noreferrer';
  const choose=add('a','性格を変えて試す');choose.href='../../'+paramsForCast;
  const replay=add('a','はじめからもう一度見る');replay.href='./'+paramsForCast;
  stage.replaceChildren(panel);heading.focus();

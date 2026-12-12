@@ -51,6 +51,7 @@
  <p class="note" style="margin-top:0">長男・次男・三男・おおかみ。4人の性格を決めて、お話を見てみよう。</p>
  <div class="goal" id="goal"><b>目標：</b>原作どおり「ストーリー完成度100%」になる4人の性格を見つけよう。家がテントになったり、狼が爆弾を発明したり……原作にない結末も、たくさん隠れています。</div>
 
+ <p class="note" id="short-story"><a href="https://bigfive.jr-genius.jp/pigs/" rel="noreferrer">自分の診断結果で短編を見る</a>（動画1本 約1〜2MB）</p>
  <section class="panel test-settings" aria-labelledby="test-title">
   <h2 id="test-title">話の流れから試す</h2>
   <p class="note">話を選ぶと、4人の性格が決まります。気になる役の性格は、下で一つずつ変えられます。</p>
@@ -90,6 +91,13 @@ const F=[['O','開放性'],['C','誠実性'],['E','外向性'],['A','協調性']
 const factorHints=['新しいやり方を試す','準備して確かめる','元気に外へ働きかける','相手と力を合わせる','できごとに敏感に反応する'];
 const LV=[['1','低い'],['2','やや低い'],['3','ふつう'],['4','高い'],['5','最高']];
 const q=new URLSearchParams(location.search);
+const received=new URLSearchParams(location.hash.slice(1)).get('cast');
+if (/^[1-5]{5}(,[1-5]{5}){3}$/.test(received??'')) {
+ q.set('cast',received);
+ q.set('mode','classic');
+ history.replaceState(history.state,'',location.pathname+location.search);
+ document.getElementById('short-story').textContent='短編の配役を設定しました。3D版では、性格に合わせて家の形や動きも変わります。';
+}
 let mode=q.get('mode')==='strategy'?'strategy':'classic';
 try{if(!q.has('mode'))mode=localStorage.getItem('story_three_pigs_mode')==='strategy'?'strategy':'classic';}catch{}
 const modeSelect=document.getElementById('story-mode');modeSelect.value=mode;modeSelect.onchange=()=>{mode=modeSelect.value;chosen=null;chooser.value='';reset.disabled=true;save();};

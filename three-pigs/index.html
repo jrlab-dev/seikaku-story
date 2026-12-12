@@ -4,143 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三びきのこぶた｜性格で変わる物語</title>
-<meta name="description" content="三びきのこぶたとおおかみに性格を与えると、家も結末も変わる。原作どおりのストーリー完成度100%を導き出せるか。">
+<meta name="description" content="三びきのこぶたとおおかみの性格で、家も結末も変わる3Dの絵本劇。ひとりの性格を変えて、違うお話を見てみよう。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/site.css">
-<style>
-.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.role{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.role header{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.role header img{width:56px;height:56px;object-fit:contain;background:#eef3e4;border-radius:12px}
-.role h3{margin:0;font-size:18px}
-.role .type{font-size:13px;color:var(--sub);min-height:1.6em}
-.factor{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:6px;margin:5px 0;font-size:13px}
-.seg{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{border:0;background:#fff;font:inherit;font-size:12px;padding:5px 0;cursor:pointer;color:var(--ink)}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--leaf);color:#fff;font-weight:700}
-.role .mine{margin-top:8px;font-size:12px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
-.panel input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;width:min(420px,100%)}
-.go{text-align:center;margin:26px 0 10px}
-.note{font-size:13px;color:var(--sub)}
-.goal{background:#fff7d6;border:1px solid #efdc95;border-radius:14px;padding:12px 16px}
-.test-settings{background:#f3f7ed;border-color:#c5d5b4}
-.test-settings h2{margin:0 0 8px;font-size:20px}
-.test-settings select{display:block;width:100%;max-width:100%;font:inherit;padding:12px 8px;border:1px solid #9eae8d;border-radius:10px;background:white;color:var(--ink)}
-.test-settings label{display:block;margin-bottom:6px;font-weight:700}
-.test-settings button{font:inherit;padding:8px 12px;border:1px solid #9eae8d;border-radius:8px;background:white;cursor:pointer}
-.test-settings button:disabled{opacity:.5;cursor:default}
-#current-flow{font-weight:700;line-height:1.6}
-.factor{padding:6px;border:2px solid transparent;border-radius:10px;margin:6px -6px}
-.factor.flow-change{border-color:#b52b35;background:#fff5f4}
-.flow-tag{display:block;font-size:10px;color:#a5212c;font-weight:700}
-.flow-detail{grid-column:1/-1;margin:2px 0 0;font-size:11px;color:#8c2028;line-height:1.5}
-.seg button{min-height:40px;font-size:11px}.factor{grid-template-columns:1fr}.cast{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
-.seg button:focus-visible,.test-settings select:focus-visible,.test-settings button:focus-visible{outline:3px solid #285cb2;outline-offset:2px}
-.role{min-width:0}.factor-hint{color:var(--sub);font-size:12px}
-.launch{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0}
-.launch a{display:inline-flex;min-height:44px;align-items:center}.launch a:focus-visible{outline:3px solid #285cb2}
-#turn-play{color:#345f38;text-underline-offset:3px}
-</style>
+<link rel="stylesheet" href="selection.css">
 </head>
 <body>
-<header class="site"><div class="wrap"><a class="brand" href="../">性格で変わる物語</a></div></header>
+<header class="site"><div class="wrap"><a class="brand" href="../">‹ 性格で変わる物語</a></div></header>
 <main class="wrap">
- <h1 style="margin:18px 0 6px">三びきのこぶた</h1>
- <p class="note" style="margin-top:0">長男・次男・三男・おおかみ。4人の性格を決めて、お話を見てみよう。</p>
- <div class="goal" id="goal"><b>目標：</b>原作どおり「ストーリー完成度100%」になる4人の性格を見つけよう。家がテントになったり、狼が爆弾を発明したり……原作にない結末も、たくさん隠れています。</div>
-
- <p class="note" id="short-story"><a href="https://bigfive.jr-genius.jp/pigs/" rel="noreferrer">自分の診断結果で短編を見る</a>（動画1本 約1〜2MB）</p>
- <section class="panel test-settings" aria-labelledby="test-title">
-  <h2 id="test-title">話の流れから試す</h2>
-  <p class="note">話を選ぶと、4人の性格が決まります。気になる役の性格は、下で一つずつ変えられます。</p>
-  <label for="story-mode">お話のルール</label><select id="story-mode"><option value="classic">これまでのお話</option><option value="strategy">新作：攻略と防衛</option></select>
-  <label for="story-preset">見たい話の流れ</label>
-  <select id="story-preset"><option value="">話を選んで性格を自動設定</option></select>
-  <p id="current-flow" role="status" aria-live="polite"></p>
-  <div class="launch"><a class="btn" id="preset-play" href="#play">はじめから見る</a><a id="turn-play" href="#play">分かれ道から見る</a></div>
-  <button type="button" id="reset-preset" disabled>選んだ話の設定に戻す</button>
-  <p class="note">赤枠の「流れが変わる」は、その項目だけを変えると別の話になる目印です。変更先は赤枠の中に表示します。家の見た目や台詞だけの違いは含めません。</p>
-  <p class="note">赤枠は今の設定に合わせて更新されます。複数の項目を一緒に変えると、赤枠のない項目でも話が変わる場合があります。</p>
+ <h1>三びきのこぶた <small>3D版</small></h1>
+ <p id="goal">おおかみが来た！ どの家なら、みんなを守れるかな？</p>
+ <section class="panel" aria-label="お話の準備">
+  <p id="ready">絵本を開いています…</p>
+  <p id="hint" class="note" hidden>性格を変えたいときは、絵を押してね。</p>
+  <div id="cast"></div>
+  <section id="editor" aria-labelledby="who" hidden>
+   <div class="row"><h2 id="who"></h2><button id="done" type="button">閉じる</button></div>
+   <p class="note" id="type"></p>
+   <p class="note">★ を選ぶとお話が変わります。変更は自動で保存します。</p>
+   <div id="factors"></div>
+   <details id="personal">
+    <summary>この役に自分の診断結果を使う</summary>
+    <label for="mine">5けたのタイプ番号か、診断結果のURL</label>
+    <input id="mine" type="text" placeholder="例　33535" autocomplete="off">
+    <button id="apply" type="button">この役に使う</button>
+    <a href="https://bigfive.jr-genius.jp/quiz.html?v=10&amp;ref=pigs" rel="noreferrer">10問で診断する</a>
+    <p id="mine-msg" role="status"></p>
+   </details>
+   <div class="row"><button id="undo" type="button">変更を戻す</button><button id="accept" type="button">編集を終える</button></div>
+  </section>
+  <p id="feedback" role="status"></p>
+  <div id="launch" hidden>
+   <a class="btn" id="play">▶ この4人でお話を見る</a>
+   <p class="note">押すと3Dの読み込みが始まります。<br>通信量が多いため、Wi-Fiがおすすめです。</p>
+  </div>
  </section>
-
- <div class="panel">
-  <b>ビッグファイブ診断の結果を使う</b>
-  <p class="note" style="margin:4px 0 8px">診断結果ページのアドレス（URL）か、5けたのタイプ番号を入れて、使いたい役の「自分の性格にする」を押してください。まだの人は <a href="https://bigfive.jr-genius.jp/quiz.html" target="_blank" rel="noopener">ビッグファイブ診断</a> へ。</p>
-  <input id="mine" placeholder="例：https://bigfive.jr-genius.jp/result.html?code=33535 または 33535" inputmode="url">
-  <div id="mine-msg" class="note"></div>
- </div>
-
- <div class="cast" id="cast"></div>
-
- <div class="go">
-  <a class="btn" id="play" href="#">この性格でお話を見る</a>
-  <p class="note">3Dの絵本劇を読み込みます（初回は通信量が多めです。Wi-Fiがおすすめ）。</p>
-  <p class="note" id="warmup-status">性格を選んでいる間に、お話の素材を少しずつ準備します。</p>
- </div>
+ <p id="short-story"><a href="https://bigfive.jr-genius.jp/pigs/" rel="noreferrer">短いお話で遊ぶ（約1〜2MB）</a></p>
+ <details class="extras">
+  <summary>遊び方を変える・分かれ道から見る</summary>
+  <label for="story-mode">お話のルール</label>
+  <select id="story-mode"><option value="classic">いつもの三びきのこぶた</option><option value="strategy">攻略と防衛</option></select>
+  <p class="note" id="rule"></p>
+  <a class="btn sub" id="turn-play">今の4人で分かれ道から見る</a>
+  <details id="spoilers">
+   <summary>結末を見て選ぶ（ネタバレあり）</summary>
+   <p id="current-flow" role="status"></p>
+   <label for="story-preset">結末を選ぶと4人の性格が決まります。</label>
+   <select id="story-preset"><option value="">結末を選ぶ</option></select>
+   <button type="button" id="reset-preset" hidden>選んだ話の設定に戻す</button>
+   <div id="changes"></div>
+  </details>
+  <a class="btn" id="preset-play">この設定ではじめから見る</a>
+ </details>
 </main>
-<footer><div class="wrap">お話は性格をもとにした創作で、診断の科学的な結論ではありません。</div></footer>
-<script type="module">
-import {TYPE_NAMES} from './play/web_J38/personality_text.mjs';
-import {PRESETS,changesFor} from './test-settings.mjs?v=3';
-import {normalizeCode,normalizeCast} from './play/web_J38/strategy_rules.mjs';
-let warmup=null;
-const ROLES=[['pig_straw','長男','straw'],['pig_wood','次男','wood'],['pig_brick','三男','brick'],['wolf','おおかみ','wolf']];
-const F=[['O','開放性'],['C','誠実性'],['E','外向性'],['A','協調性'],['N','感受性']];
-const factorHints=['新しいやり方を試す','準備して確かめる','元気に外へ働きかける','相手と力を合わせる','できごとに敏感に反応する'];
-const LV=[['1','低い'],['2','やや低い'],['3','ふつう'],['4','高い'],['5','最高']];
-const q=new URLSearchParams(location.search);
-const received=new URLSearchParams(location.hash.slice(1)).get('cast');
-if (/^[1-5]{5}(,[1-5]{5}){3}$/.test(received??'')) {
- q.set('cast',received);
- q.set('mode','classic');
- history.replaceState(history.state,'',location.pathname+location.search);
- document.getElementById('short-story').textContent='短編の配役を設定しました。3D版では、性格に合わせて家の形や動きも変わります。';
-}
-let mode=q.get('mode')==='strategy'?'strategy':'classic';
-try{if(!q.has('mode'))mode=localStorage.getItem('story_three_pigs_mode')==='strategy'?'strategy':'classic';}catch{}
-const modeSelect=document.getElementById('story-mode');modeSelect.value=mode;modeSelect.onchange=()=>{mode=modeSelect.value;chosen=null;chooser.value='';reset.disabled=true;save();};
-let saved=null;try{saved=JSON.parse(localStorage.getItem('story_three_pigs_cast')||'null');}catch{}
-const cast={pig_straw:'33535',pig_wood:'55331',pig_brick:'33333',wolf:'11311'};
-for(const[id]of ROLES)if(/^[1-5]{5}$/.test(saved?.[id]??''))cast[id]=saved[id];
-if(q.get('cast')){const c=q.get('cast').split(',');ROLES.forEach(([id],i)=>{if(/^[1-5]{5}$/.test(c[i]||''))cast[id]=c[i];});}
-const norm=s=>{const m=String(s).match(/(?:code|type)=([1-5]{5})/)||String(s).match(/\b([1-5]{5})\b/);return m?m[1]:null;};
-if(q.get('me')&&norm(q.get('me'))){cast.pig_brick=norm(q.get('me'));}
-const box=document.getElementById('cast');
-const chooser=document.getElementById('story-preset'),reset=document.getElementById('reset-preset');
-for(const[pIndex,p]of PRESETS.entries()){const o=document.createElement('option');o.value=p.id;o.textContent=(pIndex+1)+'. '+p.label;chooser.append(o);}
-let chosen=null;
-function applyPreset(){if(!chosen)return;Object.assign(cast,chosen.cast);mode=chosen.mode??'classic';modeSelect.value=mode;save();}
-chooser.onchange=()=>{chosen=PRESETS.find(p=>p.id===chooser.value)??null;reset.disabled=!chosen;if(chosen)applyPreset();};
-reset.onclick=applyPreset;
-const goal=document.getElementById('goal'),classicGoal=goal.textContent;
-function render(){
- goal.textContent=mode==='strategy'?'目標：おおかみは三軒を突破できる？ 開放性（工夫）と誠実性（準備）の合計で勝負します。同点なら、事前に点検したこぶたが守り切ります。':classicGoal;
- const analysis=changesFor(cast,mode);
- document.getElementById('current-flow').textContent='現在の話：'+analysis.current.label;
- box.innerHTML='';
- for(const[id,label,img]of ROLES){
-  const d=document.createElement('section');d.className='role';const code=cast[id];
-  d.innerHTML=`<header><img src="../assets/role-${img}.png" alt=""><div><h3>${label}</h3><div class="type">${TYPE_NAMES[normalizeCode(code)]??''}</div></div></header>`+
-   F.map(([f,name],i)=>{const changes=analysis.changes[id][i],detailId=id+'-'+f+'-changes';return `<div class="factor${changes.length?' flow-change':''}" data-role="${id}" data-factor="${f}"><span>${name}<small class="factor-hint"> · ${factorHints[i]}</small>${changes.length?'<span class="flow-tag">流れが変わる</span>':''}</span><div class="seg">${LV.map(([v,t])=>`<button type="button" data-i="${i}" data-v="${v}" aria-label="${label}の${name}：${t}" ${changes.length?'aria-describedby="'+detailId+'"':''} aria-pressed="${code[i]===v}">${t}</button>`).join('')}</div>${changes.length?'<p class="flow-detail" id="'+detailId+'">'+changes.map(c=>LV.find(l=>l[0]===c.value)[1]+' → '+c.label).join('<br>')+'</p>':''}</div>`;}).join('')+
-   `<button class="mine">自分の性格にする</button>`;
-  d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const i=b.dataset.i,v=b.dataset.v,c=[...cast[id]];c[i]=v;cast[id]=c.join('');save();box.querySelector('[data-role="'+id+'"][data-factor="'+F[i][0]+'"] button[data-v="'+v+'"]').focus({preventScroll:true});});
-  d.querySelector('.mine').onclick=()=>{const v=norm(document.getElementById('mine').value);const msg=document.getElementById('mine-msg');if(!v){msg.textContent='結果ページのアドレスか、5けたの番号を入れてください。';return;}cast[id]=v;msg.textContent=label+'を「'+(TYPE_NAMES[normalizeCode(v)]??v)+'」にしました。';save();};
-  box.append(d);
- }
- const playURL='play/web_J38/?cast='+ROLES.map(([id])=>cast[id]).join(',')+'&mode='+mode;
- document.getElementById('play').href=playURL;
- document.getElementById('preset-play').href=playURL;
- document.getElementById('turn-play').href=playURL+'&start=turn';
- warmup?.setCast(normalizeCast(cast));
-}
-function save(){try{localStorage.setItem('story_three_pigs_cast',JSON.stringify(cast));localStorage.setItem('story_three_pigs_mode',mode);}catch{}render();}
-render();
-import('../assets/story-warmup.mjs').then(({createWarmup})=>{
- warmup=createWarmup({stage:'selection',status:document.getElementById('warmup-status')});
- warmup.setCast(normalizeCast(cast));
-}).catch(()=>{document.getElementById('warmup-status').textContent='お話の開始時に素材を準備します。';});
-</script>
+<footer><div class="wrap">性格をヒントにした創作です。実際の行動を予測するものではありません。</div></footer>
+<script type="module" src="./selection.mjs"></script>
+<noscript>遊ぶにはJavaScriptをオンにしてください。</noscript>
 </body>
 </html>

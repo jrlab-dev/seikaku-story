@@ -95,21 +95,32 @@ open(vj, 'w', encoding='utf-8').write(v); print('viewer public ok', parts)
 # 狼登場までに準備済みなら35秒で3Dへ。未完了なら型ごとの狼動画を続け、41秒で接続する。
 # 動画は intro/pigs.mp4（0〜35秒）と intro/wolf<型>.mp4（35〜41秒）。字幕と性格紹介はここで重ねる（動画には焼き込まない）。
 h = open(idx, encoding='utf-8').read()
-cover = """<div id="cover"><div class="stage"><div class="vbox"><video id="iv" src="./intro/pigs.mp4" playsinline preload="auto"></video><div id="icap"></div><div id="tap"><button id="tap-go">▶ お話をはじめる</button><p class="small">音が出ます</p></div></div><div id="card"></div></div><div class="load"><div class="bar"><i id="cover-bar"></i></div><strong id="cover-percent">準備 0%（目安）</strong><div id="cover-stage">絵本劇を準備しています</div><span id="cover-mb"></span></div></div>
+cover = """<div id="cover"><div class="stage"><div class="vbox"><video id="iv" playsinline preload="auto"></video><div id="icap"></div><div id="tap"><button id="tap-go">▶ お話をはじめる</button><p class="small">音が出ます</p></div></div><div id="card"></div></div><div class="load"><div class="bar"><i id="cover-bar"></i></div><strong id="cover-percent">準備 0%（目安）</strong><div id="cover-stage">絵本劇を準備しています</div><span id="cover-mb"></span></div></div>
 <script>
 (()=>{
  const video=document.getElementById('iv'),tap=document.getElementById('tap'),button=document.getElementById('tap-go');
+ const quick=new URLSearchParams(location.search).get('start')==='turn';
+ if(quick){
+  video.parentNode.classList.add('quick');
+  button.textContent='▶ 分かれ道から見る';
+  tap.querySelector('p').textContent='音が出ます。準備ができると始まります。';
+ }else video.src='./intro/pigs.mp4';
  const start=window.__storyIntroStart={requested:false,blocked:false};
  start.play=()=>video.play().then(()=>{start.blocked=false;}).catch(()=>{start.blocked=true;button.textContent='▶ 動画を再開';tap.querySelector('p').textContent='タップして続きを再生できます';tap.hidden=false;});
  button.onclick=()=>{
   start.requested=true;tap.hidden=true;document.getElementById('cover-stage').textContent='お話を始めています…';
   try{if(window.__unlockStoryAudio)window.__unlockStoryAudio();else{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const context=window.__storyStartAudioContext??(window.__storyStartAudioContext=new AC());context.resume().catch(()=>{});}}}catch(e){console.warn('Audio start unavailable',e);}
-  start.play();window.dispatchEvent(new Event('story-intro-start'));
+  if(quick)document.getElementById('icap').textContent='分かれ道の場面を準備しています…';
+  else start.play();
+  window.dispatchEvent(new Event('story-intro-start'));
  };
 })();
 </script>
 <style>#cover{position:fixed;inset:0;z-index:30;background:#f6f1e3;display:flex;flex-direction:column;font-family:"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#2f3a2c;overflow:auto}#cover[hidden]{display:none}
 #cover .stage{flex:1;width:min(960px,100vw);margin:0 auto;padding:44px 8px 8px;display:flex;flex-direction:column;gap:10px}
+#cover .vbox.quick{background:#284632 url('../../../assets/three-pigs.jpg') center/cover}
+#cover .quick #iv{display:none}
+#cover .quick #icap:empty{display:none}
 #cover .vbox{position:relative;width:100%;aspect-ratio:1002/720;background:#263429;border-radius:12px;overflow:hidden}#cover video{width:100%;height:100%;display:block;object-fit:cover}
 #icap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:88%;background:#19231ae6;color:#fff;border-radius:10px;padding:8px 14px;text-align:center;font-weight:700;font-size:clamp(14px,2.6vw,22px);line-height:1.5}#icap:empty{display:none}
 #tap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:#f6f1e3cc}#tap[hidden]{display:none}#tap button{border:0;border-radius:999px;padding:14px 30px;background:#c8553d;color:#fff;font:inherit;font-size:19px;font-weight:700;box-shadow:0 4px 0 #9b3f2c}
@@ -122,7 +133,7 @@ cover = """<div id="cover"><div class="stage"><div class="vbox"><video id="iv" s
 .review-panel h2{margin:4px 0;font-size:clamp(22px,4vw,29px)}.review-panel h3{font-size:17px;margin:0}
 .review-panel p{margin:6px 0;line-height:1.65}.review-detail{margin:16px 0;text-align:left;background:#edf4e7;border-radius:10px;padding:12px}
 .review-panel button,.review-panel a{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:8px auto 0;padding:10px;border-radius:10px;font:inherit;cursor:pointer}
-.review-panel button{background:#fffdf6;color:#315b3a;border:1px solid #799077}.review-panel a{color:#315b3a;text-underline-offset:3px}.review-panel a:first-of-type{background:#446e43;color:white;text-decoration:none;font-weight:bold}
+.review-panel button{background:#fffdf6;color:#315b3a;border:1px solid #799077}.review-panel a{color:#315b3a;text-underline-offset:3px}.review-panel summary{cursor:pointer;min-height:44px;line-height:44px}.review-panel>a:first-of-type{background:#446e43;color:white;text-decoration:none;font-weight:bold}
 #intro-skip{display:block;margin:8px auto 0;border:0;border-radius:999px;padding:10px 22px;background:#5b8c51;color:white;font:inherit;font-weight:700}#intro-skip[hidden]{display:none}#cover-percent{display:block;font-size:17px;color:#2f3a2c;margin:4px 0}#cover-stage{font-size:14px;color:#2f3a2c;line-height:1.6}#cover .small{font-size:12px;color:#6b705c}#cover .wait{text-align:center;font-weight:700;padding:12px}
 #cover .load{padding:8px 16px 12px;font-size:12px;color:#6b705c;text-align:center;background:#f6f1e3;position:sticky;bottom:0}#cover .bar{height:8px;background:#e3dac3;border-radius:99px;overflow:hidden;margin:0 auto 4px;width:min(420px,90vw)}#cover .bar i{display:block;height:100%;width:0;background:#5b8c51;transition:width .4s}
 @keyframes load-slide{from{transform:translateX(0)}to{transform:translateX(185%)}}@media(prefers-reduced-motion:reduce){#cover-bar{animation:none!important}}@media (min-width:700px){#cover .stage{display:grid;grid-template-columns:minmax(0,1fr) min(36vw,360px);align-items:start}}@media (max-width:699px){#cover .stage{padding-top:12px;gap:8px}#card{width:100%;max-width:380px}}</style>
@@ -141,13 +152,13 @@ const ROLES=['pig_straw','pig_wood','pig_brick','wolf'],LABEL={pig_straw:'長男
 const raw=getRawCast(),cast=getCast(),paramsForCast='?cast='+ROLES.map(r=>raw[r]).join(',')+'&mode='+storyMode;
 $('back').href='../../'+paramsForCast;
 $('story-controls').prepend($('back'));
-if(quick){$('tap-go').textContent='▶ 分かれ道から見る';$('tap').querySelector('p').textContent='音が出ます。準備ができると分かれ道へ進みます。';}
-const types=castTypes(cast),portrait=await createPersonalityCard();portrait.ready.catch(console.error);
+
+const types=castTypes(cast),portrait=quick?null:await createPersonalityCard();portrait?.ready.catch(console.error);
 // 3Dのお話と同じ時刻割り（字幕・性格紹介）
 const CAPS=[[0,2.5,'3びきのこぶたは、小さな家で暮らしていました。'],[2.5,5,'大きくなった3びきは、自分たちの家を作ることに。'],[32,35,'新しい土地に到着。ふり返ると、前の家が遠くに。']];
 const CARDS=[[5,14,'pig_straw'],[14,23,'pig_wood'],[23,32,'pig_brick'],[35,41,'wolf']];
-const v=$('iv'),earlyStart=window.__storyIntroStart,wolfSrc='./intro/wolf'+(types.wolf??9)+'.mp4';let seg='pigs',anim=null,shown=null,phase=earlyStart.requested?'video':'tap',started=false,audioRequested=false,lastVideoTime=0,lastVideoAdvance=performance.now(),videoBlocked=false,videoFailed=false;
-const wolfReady=fetch(wolfSrc).then(r=>{if(!r.ok)throw Error('Video unavailable');return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>wolfSrc);
+const v=$('iv'),earlyStart=window.__storyIntroStart,wolfSrc='./intro/wolf'+(types.wolf??9)+'.mp4';let seg='pigs',anim=null,shown=null,phase=earlyStart.requested?(quick?'handoff':'video'):'tap',started=false,audioRequested=false,lastVideoTime=0,lastVideoAdvance=performance.now(),videoBlocked=false,videoFailed=false;
+const wolfReady=quick?null:fetch(wolfSrc).then(r=>{if(!r.ok)throw Error('Video unavailable');return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>wolfSrc);
 const skip=document.createElement('button');skip.id='intro-skip';skip.textContent='本編へ進む';skip.hidden=true;$('cover').querySelector('.load').append(skip);
 async function playVideo(){try{await v.play();videoBlocked=false;videoFailed=false;lastVideoAdvance=performance.now();}catch(e){videoBlocked=true;$('tap-go').textContent='▶ 動画を再開';$('tap').querySelector('p').textContent='タップして続きを再生できます';$('tap').hidden=false;}}
 v.addEventListener('error',()=>{videoFailed=true;});
@@ -162,9 +173,11 @@ function card(r){clearInterval(anim);const box=$('card');box.innerHTML='';box.cl
 const now=()=>seg==='pigs'?v.currentTime:35+v.currentTime;
 function sync(){const t=now(),cap=CAPS.find(([a,b])=>t>=a&&t<b);$('icap').textContent=cap?cap[2]:'';const cd=CARDS.find(([a,b])=>t>=a&&t<b);if((cd?.[2]??null)!==shown)card(cd?.[2]??null);}
 v.addEventListener('ended',async()=>{if(phase==='on')return;if(seg==='pigs'){if(ready){enterMain(35);return;}phase='video-next';const source=await wolfReady;if(phase!=='video-next')return;seg='wolf';v.src=source;lastVideoTime=0;lastVideoAdvance=performance.now();phase='video';playVideo();}else{phase='handoff';}});
-window.addEventListener('story-intro-start',()=>{if(phase==='tap')phase='video';videoBlocked=false;lastVideoAdvance=performance.now();});
+window.addEventListener('story-intro-start',()=>{if(phase==='tap')phase=quick?'handoff':'video';videoBlocked=false;lastVideoAdvance=performance.now();});
 let ready=false;const loadingBegan=performance.now();
-function enterMain(at=START){if(!ready||phase==='on'||phase==='end')return;phase='on';v.pause();$('tap').hidden=true;const m=$('story-mute');if(m){m.checked=false;m.dispatchEvent(new Event('change'));}const r=$('story-time');r.value=quick?turningPoint(ending):at;r.dispatchEvent(new Event('input'));$('cover').hidden=true;clearInterval(anim);$('story-play').click();}
+const from=Number(params.get('from')),turn=turningPoint(ending);
+const comparisonStart=quick&&from>=START&&from<turn?from:turn;
+function enterMain(at=START){if(!ready||phase==='on'||phase==='end')return;phase='on';v.pause();$('tap').hidden=true;const m=$('story-mute');if(m){m.checked=false;m.dispatchEvent(new Event('change'));}const r=$('story-time');r.value=quick?comparisonStart:at;r.dispatchEvent(new Event('input'));$('cover').hidden=true;clearInterval(anim);$('story-play').click();}
 skip.onclick=()=>enterMain();
 function tick(){const mb=performance.getEntriesByType('resource').reduce((s,e)=>s+(e.transferSize||e.encodedBodySize||0),0),r=$('story-time'),play=$('story-play');
  if(earlyStart.requested&&!audioRequested&&window.__unlockStoryAudio){audioRequested=true;window.__unlockStoryAudio();const m=$('story-mute');if(m){m.checked=true;m.dispatchEvent(new Event('change'));}}
@@ -183,7 +196,7 @@ function tick(){const mb=performance.getEntriesByType('resource').reduce((s,e)=>
  if(quick&&ready&&earlyStart.requested&&phase!=='on'&&phase!=='end')enterMain();
  if(phase==='video-next'&&ready)enterMain(35);
  if(phase==='video')sync();
- if(phase==='handoff'){if(ready)enterMain();else{$('icap').textContent='本編の準備をしています。もう少しお待ちください…';}}
+ if(phase==='handoff'){if(ready)enterMain();else{$('icap').textContent=quick?'分かれ道の場面を準備しています…':'本編の準備をしています。もう少しお待ちください…';}}
  if(phase==='on'&&+r.value>=+r.max){phase='end';showReview();return;}
  setTimeout(tick,250);}
 function showReview(){
@@ -198,15 +211,22 @@ function showReview(){
  const label=document.createElement('h3');label.textContent='どうしてこの結末に？';details.append(label);
  if(ending.duels){const p=document.createElement('p');p.textContent='開放性と誠実性を足した数で比べます。';details.append(p);}
  for(const line of review.lines){const p=document.createElement('p');p.textContent=line;details.append(p);}
- const again=add('button','分かれ道をもう一度見る');again.type='button';
- again.onclick=()=>{cover.hidden=true;const slider=$('story-time');slider.value=turningPoint(ending);slider.dispatchEvent(new Event('input'));phase='on';$('story-play').click();$('story-pause').focus();tick();};
  const experiment=nextExperiment(ending,storyMode,raw);
- if(experiment){const test=add('a',experiment.text);test.href='../../?cast='+ROLES.map(r=>experiment.cast[r]).join(',')+'&mode='+storyMode;}
- const personal=add('a','自分の診断結果で短編を見る（約1〜2MB）');
- personal.href='https://bigfive.jr-genius.jp/pigs/';personal.rel='noreferrer';
- const choose=add('a','性格を変えて試す');choose.href='../../'+paramsForCast;
+ if(experiment){
+  add('p',experiment.text+'と、どうなるかな？');
+  const test=add('a','性格をひとつ変えて、分かれ道から見る');
+  test.href='./?cast='+ROLES.map(r=>experiment.cast[r]).join(',')+'&mode='+storyMode+'&start=turn&from='+experiment.start;
+ }
+ const again=add('button','同じ分かれ道をもう一度見る');again.type='button';
+ again.onclick=()=>{cover.hidden=true;const slider=$('story-time');slider.value=comparisonStart;slider.dispatchEvent(new Event('input'));phase='on';$('story-play').click();$('story-pause').focus();tick();};
+ const choose=add('a','4人の性格を選び直す');choose.href='../../'+paramsForCast;
+ const more=add('details','');
+ const summary=document.createElement('summary');summary.textContent='ほかの遊び方';more.append(summary);
  const replay=add('a','はじめからもう一度見る');replay.href='./'+paramsForCast;
- stage.replaceChildren(panel);heading.focus();
+ const personal=add('a','短いお話で遊ぶ（約1〜2MB）');
+ personal.href='https://bigfive.jr-genius.jp/pigs/';personal.rel='noreferrer';
+ more.append(replay,personal);
+ stage.replaceChildren(panel);heading.focus({preventScroll:true});cover.scrollTop=0;
 }
 tick();
 </script>"""

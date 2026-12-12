@@ -4,31 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>性格で変わる物語｜登場人物の性格を決めると、お話が変わる</title>
-<meta name="description" content="登場人物に性格を与えると、お話の流れも結末も変わる。ビッグファイブ診断の5つの性格で、原作どおりのストーリーを導き出せるか挑戦しよう。">
+<meta name="description" content="三びきのこぶたとおおかみ、だれになる？　性格で変わる短いお話と3Dの絵本劇。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/site.css">
-</head>
+<style>
+:root{--leaf:#355e37;--accent:#a94128;--sub:#50614e}
+.hero .btn{text-align:center;font-size:clamp(14px,4vw,16px)}
+@media(max-width:720px){.hero{padding-top:10px;gap:16px}.hero .btn{width:100%;padding-inline:5px}.hero img{max-height:250px;object-fit:cover}}
+</style></head>
 <body>
 <header class="site"><div class="wrap"><a class="brand" href="./">性格で変わる物語</a></div></header>
 <main class="wrap">
  <section class="hero">
   <div>
-   <span class="badge">ビッグファイブ診断と連動</span>
-   <h1>性格を決めると、<br>お話が変わる。</h1>
-   <p>登場人物ひとりひとりに、5つの性格（開放性・誠実性・外向性・協調性・感受性）を与えてください。どんな家を建てるか、だれを助けるか、どう攻めるか。性格しだいで、お話はまったく違う結末へ進みます。</p>
-   <p>目標は、原作どおりの「ストーリー完成度100%」になる性格を導き出すこと。でも、遠回りした先には、原作にない物語が待っています。</p>
-   <p><a class="btn" href="three-pigs/">三びきのこぶたで遊ぶ</a></p>
+   <span class="badge">三びきのこぶた</span>
+   <h1>おおかみが来た！<br>きみならどうする？</h1>
+   <p>長男、次男、三男、それともおおかみ？<br>選んだ役の性格で、お話の結末が変わります。</p>
+   <p><a class="btn" href="https://bigfive.jr-genius.jp/pigs/" rel="noreferrer">短いお話で遊ぶ</a></p>
+   <p>診断なしでも遊べます。<br>1本約30〜50秒・約1〜2MB</p>
+   <a class="btn sub" href="three-pigs/">4人の性格を決めて遊ぶ（3D版）</a>
   </div>
-  <img src="assets/hero.jpg" alt="性格で建てた家が並ぶ村。テント、わらの家、鉄の要塞">
+  <img src="assets/three-pigs.jpg" width="768" height="552" style="height:auto" alt="テントの前にやってきたおおかみ">
  </section>
 
- <h2>遊び方</h2>
+ <h2>短いお話の遊び方</h2>
  <div class="how">
-  <div><b>1. 性格を決める</b>登場人物それぞれの5つの性格を「低い・ふつう・高い」で選びます。ビッグファイブ診断の結果をそのまま使うこともできます。</div>
-  <div><b>2. お話を見る</b>3Dの絵本劇が、その性格どおりに動きます。家の形も、台詞も、歩き方も変わります。</div>
-  <div><b>3. 結末を集める</b>最後に「ストーリー完成度」が出ます。100%をめざすもよし、めずらしい結末を探すもよし。</div>
+  <div><b>1. 絵を押す</b>好きな役を選ぶと始まります。診断した人は、自分の性格で遊べます。</div>
+  <div><b>2. 結末を見る</b>おおかみはどんな行動をとるかな？　こぶたたちは家を守れるかな？</div>
+  <div><b>3. ひとつ変えてみる</b>最後に性格をひとつだけ変えて、違う結末を見てみよう。</div>
  </div>
-
  <h2>お話をえらぶ</h2>
  <div class="stories" id="stories"></div>
 </main>
@@ -37,10 +41,6 @@
 fetch('stories.json').then(r=>r.json()).then(d=>{const box=document.getElementById('stories');
  for(const s of d.stories){const a=document.createElement(s.status==='open'?'a':'div');a.className='story'+(s.status==='open'?'':' soon');if(s.href)a.href=s.href;
   a.innerHTML=(s.image?`<img src="${s.image}" alt="">`:'<div class="ph">📖</div>')+`<div class="body"><h3>${s.title}</h3><p>${s.lead}</p></div>`;box.append(a);}});
-</script>
-<script type="module">
-import {createWarmup} from './assets/story-warmup.mjs';
-createWarmup();
 </script>
 </body>
 </html>

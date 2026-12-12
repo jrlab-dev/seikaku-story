@@ -53,14 +53,21 @@ const experiments={
 };
 const factors=['開放性','誠実性','外向性','協調性','感受性'],levels=['','低い','やや低い','ふつう','高い','最高'];
 export function nextExperiment(ending,mode,cast){
- const dial=experiments[ending.id];if(!dial)return null;
- const [role,index]=dial,old=Number(cast[role][index]),who=role==='wolf'?'おおかみ':brothers[role.slice(4)];
- const alternatives=[1,2,3,4,5].filter(n=>n!==old).sort((a,b)=>Math.abs(a-old)-Math.abs(b-old));
- for(const value of alternatives){
-  const digits=[...cast[role]];digits[index]=String(value);
-  const next={...cast,[role]:digits.join('')};
-  if(evaluateEnding(next,{mode}).id!==ending.id){
-   return {cast:next,text:who+'の'+factors[index]+'だけ「'+levels[value]+'」にしてみる'};
+ const preferred=experiments[ending.id];
+ const dials=Object.keys(cast).flatMap(role=>factors.map((_,index)=>[role,index]));
+ if(preferred)dials.unshift(preferred);
+ for(const [role,index] of dials){
+  const old=Number(cast[role][index]),who=role==='wolf'?'おおかみ':brothers[role.slice(4)];
+  const alternatives=[1,2,3,4,5].filter(n=>n!==old).sort((a,b)=>Math.abs(a-old)-Math.abs(b-old));
+  for(const value of alternatives){
+   const digits=[...cast[role]];digits[index]=String(value);
+   const next={...cast,[role]:digits.join('')};
+   const result=evaluateEnding(next,{mode});
+   if(result.id!==ending.id){
+    const start=Math.max(41,Math.min(turningPoint(ending),turningPoint(result))-4);
+    const text=who+'の'+factors[index]+'を「'+levels[old]+'」から「'+levels[value]+'」に変える';
+    return {cast:next,text,start};
+   }
   }
  }
  return null;

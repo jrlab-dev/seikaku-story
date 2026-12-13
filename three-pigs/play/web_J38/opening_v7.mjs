@@ -1,13 +1,14 @@
+import {TYPE_NAMES} from './personality_text.mjs';
 import {COMMON_HOME,JOURNEY_POINTS,JOURNEY_LENGTH,journeyAt,routeClearance}from './opening_v6.mjs';
 export {COMMON_HOME,JOURNEY_POINTS,JOURNEY_LENGTH,journeyAt,routeClearance};
 export const OPENING_DURATION=35,OPENING_SHIFT=12;
 let ground=()=>0;export function setTravelGround(fn){ground=fn;}
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
 export const PROFILES=[
- {id:'pig_straw',code:'33535',label:'長男',name:'繊細な行動派',narrator:['思いつくと、まずみんなを誘う。','相手の反応が気になりやすい。'],line:['ここに家を作ろう！','……ねえ、みんなはどう思う？']},
- {id:'pig_wood',code:'55331',label:'次男',name:'大胆な職人',narrator:['新しい方法を試すのが好き。','最後まで、手を抜かず仕上げる。'],line:['この組み方、試してみよう。','細かいところまで仕上げるぞ。']},
- {id:'pig_brick',code:'33333',label:'三男',name:'究極のバランサー',narrator:['慎重さも、思い切りもほどよい。','相手に合わせて、協力を考える。'],line:['丈夫さも、作りやすさも大事。','三人で、できることを分けよう。']}
-];
+ {id:'pig_straw',code:'33535',label:'長男',narrator:['思いつくと、まずみんなを誘う。','相手の反応が気になりやすい。'],line:['ここに家を作ろう！','……ねえ、みんなはどう思う？']},
+ {id:'pig_wood',code:'55331',label:'次男',narrator:['新しい方法を試すのが好き。','最後まで、手を抜かず仕上げる。'],line:['この組み方、試してみよう。','細かいところまで仕上げるぞ。']},
+ {id:'pig_brick',code:'33333',label:'三男',narrator:['慎重さも、思い切りもほどよい。','相手に合わせて、協力を考える。'],line:['丈夫さも、作りやすさも大事。','三人で、できることを分けよう。']}
+].map(profile=>({...profile,name:TYPE_NAMES[profile.code]}));
 export function journeyDistance(t){const u=clamp((t-5)/27),r=.04,f=u<r?u*u/(2*r):u>1-r?1-r-(1-u)**2/(2*r):u-r/2;return JOURNEY_LENGTH*f/(1-r);}
 export function openingSample(s,t){
  const {x,z}=COMMON_HOME,ids=PROFILES.map(p=>p.id),d=journeyDistance(t),p=journeyAt(d),end=journeyAt(JOURNEY_LENGTH);
